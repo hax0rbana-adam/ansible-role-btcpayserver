@@ -1,0 +1,20 @@
+# set the refspec to "master" if you want rolling releases
+btcpayserver_git_refspec: v2.2.1
+# set the commit to "HEAD" if you want rolling releases
+btcpayserver_git_commit: 790616d2a6b1493e0803f80d5167a96b9053655e
+
+# By default, run this service with the same user/group as bitcoind
+btcpayserver_user: btcpay
+btcpayserver_group: btcpay
+
+# Database settings
+btcpayserver_db_name: btcpay
+btcpayserver_db_user: btcpay
+# You will need to supply your own password
+# btcpayserver_db_pass: hunter2
+
+btcpayserver_explorerurl: https://btc.{{ ansible_domain }}:8443
+# You will need to supply your own NBXplorer cookie. The value can be pulled
+# from your NBXplorer server at ~/.nbxplorer/Main/.cookie as the user running
+# the service. E.g. ~bitcoin/.nbxplorer/Main/.cookie
+# btcpayserver_nbxplorer_cookie: "__cookie__:REDACTED"

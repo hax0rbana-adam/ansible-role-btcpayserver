@@ -1,0 +1,12 @@
+[Unit]
+Description=BTCPay service
+
+[Service]
+ExecStart=/usr/local/btcpayserver/run.sh --postgres "Username={{ nbxplorer_db_user }};Password={{ nbxplorer_db_pass }};Host=localhost;Port=5432;Database={{ nbxplorer_db_name }}" --btcexplorerurl {{ btcpayserver_explorerurl }} --btcexplorercookiefile /usr/local/btcpayserver/nbxplorer.cookie
+WorkingDirectory=/usr/local/btcpayserver
+User={{ btcpayserver_user }}
+Group={{ btcpayserver_group }}
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

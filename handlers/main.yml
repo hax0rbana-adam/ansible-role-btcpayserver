@@ -1,0 +1,6 @@
+- name: Enable and start btcpayserver
+  ansible.builtin.service:
+    name: btcpayserver
+    enabled: true
+    state: restarted
+    daemon_reload: true

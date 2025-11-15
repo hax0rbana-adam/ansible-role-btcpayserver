@@ -1,0 +1,17 @@
+---
+galaxy_info:
+  author: Adam
+  description: BTCPay server - Free, open-source & self-hosted, Bitcoin payment processor
+  license: MIT
+  min_ansible_version: "2.7"
+  platforms:
+    - name: Debian
+      versions:
+        - trixie
+  galaxy_tags:
+    - bitcoin
+    - btcpay
+  role_name: btcpayserver
+  namespace: hax0rbana_adam
+
+dependencies: []

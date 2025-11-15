@@ -1,0 +1,95 @@
+- name: Installing postgres and the library for the postgres ansible module
+  ansible.builtin.package:
+    name:
+      - python3-psycopg2
+      - postgresql
+
+- name: Create a new database for BTCPay server
+  community.postgresql.postgresql_db:
+    name: "{{ btcpayserver_db_name }}"
+  become: true
+  become_user: postgres
+
+- name: Connect to BTCPay database, create a user
+  community.postgresql.postgresql_user:
+    login_db: "{{ btcpayserver_db_name }}"
+    name: "{{ btcpayserver_db_user }}"
+    password: "{{ btcpayserver_db_pass }}"
+  become: true
+  become_user: postgres
+
+- name: "Grant DB user access its database"
+  community.postgresql.postgresql_privs:
+    type: database
+    login_db: "{{ btcpayserver_db_name }}"
+    roles: "{{ btcpayserver_db_user }}"
+    privs: all
+  become: true
+  become_user: postgres
+
+- name: "Granting permission to the public schema for our database"
+  community.postgresql.postgresql_schema:
+    login_db: "{{ btcpayserver_db_name }}"
+    name: "public"
+    owner: "{{ btcpayserver_db_user }}"
+  become: true
+  become_user: postgres
+
+- name: Make sure we have the BTCPay group
+  ansible.builtin.group:
+    name: '{{ btcpayserver_group }}'
+
+- name: Make sure we have the BTCPay user
+  ansible.builtin.user:
+    name: '{{ btcpayserver_user }}'
+    group: '{{ btcpayserver_group }}'
+
+- name: Ensuring we have a directory with the correct permissions to check out the code
+  ansible.builtin.file:
+    state: directory
+    path: /usr/local/btcpayserver
+    owner: '{{ btcpayserver_user }}'
+    group: '{{ btcpayserver_group }}'
+    mode: "711"
+  register: btcpayserver_repo
+
+- name: Checking to see if we already have a checkout of the NBXplorer repo
+  ansible.builtin.stat:
+    path: /usr/local/btcpayserver/.git
+  register: btcpayserver_repo
+
+- name: Making sure we have the latest version of the NBXplorer code
+  ansible.builtin.git:
+    # clone the repo if it doesn't exist, otherwise update the existing repo
+    clone: "{{ not btcpayserver_repo.stat.exists }}"
+    dest: "/usr/local/btcpayserver"
+    force: true
+    refspec: "{{ btcpayserver_git_refspec }}"
+    version: "{{ btcpayserver_git_commit }}"
+    repo: https://github.com/btcpayserver/btcpayserver.git
+  become: true
+  become_user: '{{ btcpayserver_user }}'
+
+- name: Compiling BTCPay server
+  ansible.builtin.command:
+    chdir: "/usr/local/btcpayserver"
+    cmd: "./build.sh"
+    creates: /usr/local/btcpayserver/BTCPayServer/bin/Release/publish/BTCPayServer
+  become: true
+  become_user: '{{ btcpayserver_user }}'
+
+- name: Copying over the cookie file to authenticate to our NBXplorer instance
+  ansible.builtin.copy:
+    content: "{{ btcpayserver_nbxplorer_cookie }}"
+    dest: /usr/local/btcpayserver/nbxplorer.cookie
+    owner: '{{ btcpayserver_user }}'
+    group: '{{ btcpayserver_group }}'
+    mode: "640"
+
+- name: Deploying service to run BTCPay
+  ansible.builtin.template:
+    src: templates/btcpayserver.service.j2
+    dest: /etc/systemd/system/btcpayserver.service
+    mode: '0644'
+  notify:
+    - Enable and start btcpayserver
