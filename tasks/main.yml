@@ -54,12 +54,12 @@
     mode: "711"
   register: btcpayserver_repo
 
-- name: Checking to see if we already have a checkout of the NBXplorer repo
+- name: Checking to see if we already have a checkout of the BTCPay repo
   ansible.builtin.stat:
     path: /usr/local/btcpayserver/.git
   register: btcpayserver_repo
 
-- name: Making sure we have the latest version of the NBXplorer code
+- name: Making sure we have the latest version of the BTCPay code
   ansible.builtin.git:
     # clone the repo if it doesn't exist, otherwise update the existing repo
     clone: "{{ not btcpayserver_repo.stat.exists }}"
