@@ -1,6 +1,7 @@
 - name: Installing postgres and the library for the postgres ansible module
   ansible.builtin.package:
     name:
+      - git
       - python3-psycopg2
       - postgresql
 
