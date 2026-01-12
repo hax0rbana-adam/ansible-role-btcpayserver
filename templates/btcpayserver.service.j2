@@ -2,8 +2,9 @@
 Description=BTCPay service
 
 [Service]
-ExecStart=/usr/local/btcpayserver/run.sh --postgres "Username={{ btcpayserver_db_user }};Password={{ btcpayserver_db_pass }};Host=localhost;Port=5432;Database={{ btcpayserver_db_name }}" --btcexplorerurl {{ btcpayserver_explorerurl }} --btcexplorercookiefile /usr/local/btcpayserver/nbxplorer.cookie
-WorkingDirectory=/usr/local/btcpayserver
+EnvironmentFile=/usr/local/btcpayserver/env_vars
+ExecStart=/usr/bin/dotnet "BTCPayServer.dll"
+WorkingDirectory=/usr/local/btcpayserver/BTCPayServer/bin/Release/publish
 User={{ btcpayserver_user }}
 Group={{ btcpayserver_group }}
 Restart=always

@@ -87,6 +87,48 @@
     group: '{{ btcpayserver_group }}'
     mode: "640"
 
+- name: Creating file to hold environment variables
+  ansible.builtin.copy:
+    content: |
+      BTCPAY_DEBUGLOG=btcpay
+    dest: /usr/local/btcpayserver/env_vars
+    owner: '{{ btcpayserver_user }}'
+    group: '{{ btcpayserver_group }}'
+    mode: "640"
+
+- name: Getting the path of the daemon user's home directory
+  ansible.builtin.set_fact:
+    btcpay_home: ansible_env.HOME
+  become: true
+  become_user: "{{ btcpayserver_user }}"
+
+- name: Setting up database string in BTCPay's config file
+  ansible.builtin.lineinfile:
+    regexp: ^[#]postgres=.*
+    line: postgres=Username={{ btcpayserver_db_user }};Password={{ btcpayserver_db_pass }};Host=localhost;Port=5432;Database={{ btcpayserver_db_name }}
+    dest: "{{ btcpay_home }}/.btcpayserver/Main/settings.config"
+    insertafter: "### Database ###"
+  notify:
+    - Enable and start btcpayserver
+
+- name: Setting up NBXplorer's cookie file location in BTCPay's config file
+  ansible.builtin.lineinfile:
+    regexp: ^[#]BTC.explorer.cookiefile=.*
+    line: BTC.explorer.cookiefile=/usr/local/btcpayserver/nbxplorer.cookie
+    dest: "{{ btcpay_home }}/.btcpayserver/Main/settings.config"
+    insertafter: "### NBXplorer settings ###"
+  notify:
+    - Enable and start btcpayserver
+
+- name: Setting up NBXplorer's url in BTCPay's config file
+  ansible.builtin.lineinfile:
+    regexp: ^[#]BTC.explorer.url=.*
+    line: BTC.explorer.url={{ btcpayserver_explorerurl }}
+    dest: "{{ btcpay_home }}/.btcpayserver/Main/settings.config"
+    insertafter: "### NBXplorer settings ###"
+  notify:
+    - Enable and start btcpayserver
+
 - name: Deploying service to run BTCPay
   ansible.builtin.template:
     src: templates/btcpayserver.service.j2
