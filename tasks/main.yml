@@ -96,11 +96,14 @@
     group: '{{ btcpayserver_group }}'
     mode: "640"
 
-- name: Getting the path of the daemon user's home directory
+- name: Obtaining location of the daemon user's home directory
+  ansible.builtin.user:
+    name: "{{ btcpayserver_user }}"
+  register: btc_pay_user_info
+
+- name: Putting the path of the daemon user's home directory into an ansible variable
   ansible.builtin.set_fact:
-    btcpay_home: ansible_env.HOME
-  become: true
-  become_user: "{{ btcpayserver_user }}"
+    btcpay_home: "{{ btc_pay_user_info.home }}"
 
 - name: Setting up database string in BTCPay's config file
   ansible.builtin.lineinfile:
