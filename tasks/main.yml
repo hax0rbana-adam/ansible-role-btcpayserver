@@ -107,7 +107,7 @@
 
 - name: Setting up database string in BTCPay's config file
   ansible.builtin.lineinfile:
-    regexp: ^[#]postgres=.*
+    regexp: "^[#]+postgres=.*"
     line: postgres=Username={{ btcpayserver_db_user }};Password={{ btcpayserver_db_pass }};Host=localhost;Port=5432;Database={{ btcpayserver_db_name }}
     dest: "{{ btcpay_home }}/.btcpayserver/Main/settings.config"
     insertafter: "### Database ###"
