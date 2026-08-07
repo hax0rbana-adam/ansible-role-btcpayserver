@@ -1,3 +1,10 @@
+- name: Compile BTCPay server
+  ansible.builtin.command:
+    chdir: "/usr/local/btcpayserver"
+    cmd: "./build.sh"
+  become: true
+  become_user: '{{ btcpayserver_user }}'
+
 - name: Enable and start btcpayserver
   ansible.builtin.service:
     name: btcpayserver

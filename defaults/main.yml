@@ -1,7 +1,7 @@
 # set the refspec to "master" if you want rolling releases
-btcpayserver_git_refspec: v2.2.1
+btcpayserver_git_refspec: v2.4.2
 # set the commit to "HEAD" if you want rolling releases
-btcpayserver_git_commit: 790616d2a6b1493e0803f80d5167a96b9053655e
+btcpayserver_git_commit: fbf761f36a015b76c197889f174f124c348cd097
 
 # By default, run this service with the same user/group as bitcoind
 btcpayserver_user: btcpay

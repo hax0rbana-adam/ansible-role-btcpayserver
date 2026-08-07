@@ -68,8 +68,12 @@
     refspec: "{{ btcpayserver_git_refspec }}"
     version: "{{ btcpayserver_git_commit }}"
     repo: https://github.com/btcpayserver/btcpayserver.git
+  notify: Compile BTCPay server
   become: true
   become_user: '{{ btcpayserver_user }}'
+
+- name: Recompile BTCPay if we got new code
+  meta: flush_handlers
 
 - name: Compiling BTCPay server
   ansible.builtin.command:
