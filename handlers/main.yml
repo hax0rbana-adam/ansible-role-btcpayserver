@@ -2,8 +2,15 @@
   ansible.builtin.command:
     chdir: "/usr/local/btcpayserver"
     cmd: "./build.sh"
+  changed_when: true
+  notify: Restart btcpayserver
   become: true
   become_user: '{{ btcpayserver_user }}'
+
+- name: Restart btcpayserver
+  ansible.builtin.service:
+    name: btcpayserver
+    state: restarted
 
 - name: Enable and start btcpayserver
   ansible.builtin.service:

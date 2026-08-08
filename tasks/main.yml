@@ -73,7 +73,7 @@
   become_user: '{{ btcpayserver_user }}'
 
 - name: Recompile BTCPay if we got new code
-  meta: flush_handlers
+  ansible.builtin.meta: flush_handlers
 
 - name: Compiling BTCPay server
   ansible.builtin.command:
