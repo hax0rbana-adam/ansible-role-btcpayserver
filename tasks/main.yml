@@ -103,8 +103,7 @@
 
 - name: Creating file to hold environment variables
   ansible.builtin.copy:
-    content: |
-      BTCPAY_DEBUGLOG=btcpay
+    content: "{{ btcpayserver_env_vars }}"
     dest: /usr/local/btcpayserver/env_vars
     owner: '{{ btcpayserver_user }}'
     group: '{{ btcpayserver_group }}'
