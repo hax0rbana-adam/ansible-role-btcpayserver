@@ -72,6 +72,16 @@
   become: true
   become_user: '{{ btcpayserver_user }}'
 
+- name: Make sure we have the latest dotnet workloads
+  ansible.builtin.command:
+    cmd: dotnet workload update
+
+- name: Fix permissions on the latest dotnet workloads
+  ansible.builtin.file:
+    path: /usr/share/dotnet/sdk-manifests
+    owner: '{{ btcpayserver_user }}'
+    recurse: true
+
 - name: Recompile BTCPay if we got new code
   ansible.builtin.meta: flush_handlers
 
